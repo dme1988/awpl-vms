@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWPL Vehicle Entry</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);min-height:100vh;padding:20px 16px 40px}
+.card{background:#fff;border-radius:20px;max-width:500px;margin:0 auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.header{background:linear-gradient(135deg,#e63946,#c1121f);padding:22px 24px 18px;text-align:center;color:#fff}
+.logo-text{font-size:20px;font-weight:700;letter-spacing:1px}
+.logo-sub{font-size:12px;opacity:.85;margin-top:3px}
+.form-body{padding:22px}
+.ts-bar{background:#f0f4ff;border-radius:10px;padding:9px 13px;font-size:12px;color:#555;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
+.field{margin-bottom:16px}
+.label{font-size:13px;font-weight:600;color:#333;margin-bottom:6px;display:block}
+.label .hi{font-size:11px;font-weight:400;color:#888;margin-left:4px}
+.req{color:#e63946;margin-left:2px}
+.driver-box{border:2px solid #e8ecf0;border-radius:10px;overflow:hidden;background:#fff;transition:border-color .2s}
+.driver-box.focus-ring{border-color:#e63946}
+.driver-search{width:100%;padding:10px 13px;border:none;border-bottom:2px solid #f0f0f0;font-size:13px;outline:none;color:#333;background:#fafafa}
+.driver-search:focus{background:#fff9f9;border-bottom-color:#e63946}
+.driver-list-wrap{max-height:220px;overflow-y:auto}
+.driver-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5}
+.driver-item:last-child{border-bottom:none}
+.driver-item:hover{background:#fff5f6}
+.driver-item input[type=checkbox]{width:18px;height:18px;accent-color:#e63946;cursor:pointer;flex-shrink:0}
+.driver-item label{font-size:14px;color:#333;cursor:pointer;flex:1}
+.add-new-driver{display:none;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;color:#2563eb;font-size:13px;font-weight:600;background:#f0f6ff;border-top:1px solid #e0eaff}
+.selected-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag-pill{background:#fff0f1;border:1px solid #ffb3b8;color:#c1121f;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.tag-pill .x{cursor:pointer;font-size:15px;color:#e63946;font-weight:700}
+.combo-wrap{position:relative}
+.combo-input{width:100%;padding:11px 38px 11px 13px;border:2px solid #e8ecf0;border-radius:10px;font-size:14px;font-family:inherit;color:#222;background:#fff;outline:none;transition:border-color .2s}
+.combo-input:focus{border-color:#e63946;background:#fff9f9}
+.combo-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#aaa;font-size:11px}
+.combo-dd{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1.5px solid #e8ecf0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:999;max-height:200px;overflow-y:auto}
+.combo-dd.open{display:block}
+.combo-opt{padding:10px 14px;font-size:14px;color:#333;cursor:pointer;border-bottom:1px solid #f5f5f5}
+.combo-opt:hover{background:#fff0f1;color:#e63946}
+.combo-opt.add-new{color:#2563eb;font-weight:600;background:#f0f6ff;border-top:1px solid #e0eaff}
+.combo-opt.no-res{color:#aaa;font-style:italic;pointer-events:none}
+.time-row{display:flex;gap:8px;align-items:center}
+.time-row input{flex:1}
+.now-btn{padding:10px 13px;background:#f0f4ff;border:2px solid #e8ecf0;border-radius:10px;font-size:12px;font-weight:600;color:#555;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .2s;flex-shrink:0}
+.now-btn:hover{background:#e63946;color:#fff;border-color:#e63946}
+.time-hint{font-size:11px;color:#aaa;margin-top:4px}
+input[type=number],input[type=datetime-local],textarea{width:100%;padding:11px 13px;border:2px solid #e8ecf0;border-radius:10px;font-size:14px;font-family:inherit;color:#222;background:#fff;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+input[type=number]:focus,input[type=datetime-local]:focus,textarea:focus{border-color:#e63946;background:#fff9f9}
+.error-msg{color:#e63946;font-size:11px;margin-top:4px;display:none}
+.field.has-error .driver-box,.field.has-error .combo-input,.field.has-error input,.field.has-error textarea{border-color:#e63946!important}
+.field.has-error .error-msg{display:block}
+.submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,#e63946,#c1121f);color:#fff;font-size:15px;font-weight:700;border:none;border-radius:12px;cursor:pointer;margin-top:6px;letter-spacing:.5px}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+.success-screen{display:none;padding:28px 24px 32px}
+.success-header{text-align:center;margin-bottom:22px}
+.check-circle{width:68px;height:68px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:32px;color:#fff}
+.success-title{font-size:20px;font-weight:700;color:#15803d}
+.success-sub{font-size:13px;color:#666;margin-top:5px;line-height:1.5}
+.countdown-pill{display:inline-flex;align-items:center;gap:8px;background:#fff8e1;border:1.5px solid #fde68a;color:#92400e;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;margin-top:14px}
+.countdown-num{font-size:18px;font-weight:800;color:#e63946;min-width:18px;text-align:center}
+.ring-wrap{position:relative;width:26px;height:26px;flex-shrink:0}
+.ring-wrap svg{display:block}
+.ring-bg{fill:none;stroke:#fde68a;stroke-width:3}
+.ring-fg{fill:none;stroke:#e63946;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.confirm-card{background:#f8fffe;border:1.5px solid #bbf7d0;border-radius:14px;padding:18px;margin-bottom:18px}
+.confirm-title{font-size:12px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.confirm-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.confirm-row:last-child{margin-bottom:0}
+.confirm-icon{font-size:16px;min-width:22px;margin-top:1px}
+.confirm-label{font-size:11px;color:#666;min-width:110px;padding-top:2px}
+.confirm-value{font-size:13px;font-weight:600;color:#222;flex:1;line-height:1.4}
+.driver-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.driver-badge{background:#e63946;color:#fff;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.new-entry-btn{width:100%;padding:13px;background:linear-gradient(135deg,#e63946,#c1121f);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;flex-direction:column;color:#fff;gap:12px}
+.loading-overlay.show{display:flex}
+.spinner{width:40px;height:40px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="font-size:14px">Saving... / सेव हो रही है...</div>
+</div>
+
+<div class="card">
+  <div class="header">
+    <div class="logo-text">🚗 AMAR WHEELS PVT. LTD.</div>
+    <div class="logo-sub">Vehicle Exit Entry / वाहन बाहर जाने की एंट्री</div>
+  </div>
+
+  <div class="form-body" id="formBody">
+    <div class="ts-bar">
+      <span>🕐 <span id="currentTime">--</span></span>
+      <span style="font-size:11px;color:#aaa">Auto timestamp</span>
+    </div>
+
+    <!-- Driver -->
+    <div class="field" id="f-driver">
+      <label class="label">Driver Name <span class="hi">(चालक का नाम)</span><span class="req">*</span></label>
+      <div class="driver-box" id="driverBox">
+        <input class="driver-search" id="driverSearch" placeholder="🔍 Search / खोजें..." oninput="filterDrivers(this.value)" autocomplete="off">
+        <div class="driver-list-wrap" id="driverList"></div>
+        <div class="add-new-driver" id="addNewDriverBtn" onclick="addNewDriver()">
+          ＋ Add "<span id="addNewDriverLabel"></span>" as new driver
+        </div>
+      </div>
+      <div class="selected-tags" id="selectedTags"></div>
+      <div class="error-msg">Please select at least one driver</div>
+    </div>
+
+    <!-- Vehicle -->
+    <div class="field" id="f-vehicle">
+      <label class="label">Vehicle <span class="hi">(वाहन)</span><span class="req">*</span></label>
+      <div class="combo-wrap">
+        <input class="combo-input" id="vehicleName" autocomplete="off" placeholder="Select or type vehicle..."
+          oninput="filterCombo('vehicle',this.value)" onfocus="openCombo('vehicle')"
+          onblur="delayClose('vehicle')" onkeydown="comboKey(event,'vehicle')">
+        <span class="combo-arrow">▼</span>
+        <div class="combo-dd" id="combo-vehicle"></div>
+      </div>
+      <div class="error-msg">Please select or enter vehicle</div>
+    </div>
+
+    <!-- KM Out -->
+    <div class="field" id="f-km">
+      <label class="label">KM Reading – Going Out <span class="hi">(जाते समय KM)</span><span class="req">*</span></label>
+      <input type="number" id="kmOut" placeholder="e.g. 45230" min="0">
+      <div class="error-msg">Please enter KM reading</div>
+    </div>
+
+    <!-- Time Out -->
+    <div class="field" id="f-time">
+      <label class="label">Time Out <span class="hi">(जाने का समय)</span><span class="req">*</span></label>
+      <div class="time-row">
+        <input type="datetime-local" id="timeOut">
+        <button type="button" class="now-btn" onclick="setNow('timeOut')">🕐 Now</button>
+      </div>
+      <div class="time-hint">✏️ Enter manually or tap Now</div>
+      <div class="error-msg">Please enter time</div>
+    </div>
+
+    <!-- Reason -->
+    <div class="field" id="f-reason">
+      <label class="label">Reason <span class="hi">(कारण)</span><span class="req">*</span></label>
+      <div class="combo-wrap">
+        <input class="combo-input" id="reason" autocomplete="off" placeholder="Select or type reason..."
+          oninput="filterCombo('reason',this.value)" onfocus="openCombo('reason')"
+          onblur="delayClose('reason')" onkeydown="comboKey(event,'reason')">
+        <span class="combo-arrow">▼</span>
+        <div class="combo-dd" id="combo-reason"></div>
+      </div>
+      <div class="error-msg">Please enter reason</div>
+    </div>
+
+    <!-- Operator -->
+    <div class="field" id="f-operator">
+      <label class="label">Operator <span class="hi">(ऑपरेटर)</span><span class="req">*</span></label>
+      <div class="combo-wrap">
+        <input class="combo-input" id="operatorName" autocomplete="off" placeholder="Select or type operator..."
+          oninput="filterCombo('operator',this.value)" onfocus="openCombo('operator')"
+          onblur="delayClose('operator')" onkeydown="comboKey(event,'operator')">
+        <span class="combo-arrow">▼</span>
+        <div class="combo-dd" id="combo-operator"></div>
+      </div>
+      <div class="error-msg">Please select or enter operator</div>
+    </div>
+
+    <!-- Remarks -->
+    <div class="field">
+      <label class="label">Remarks <span class="hi">(टिप्पणी – वैकल्पिक)</span></label>
+      <textarea id="remarks" rows="2" placeholder="Optional / वैकल्पिक"></textarea>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+      ✅ Submit Entry / एंट्री दर्ज करें
+    </button>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-header">
+      <div class="check-circle">✓</div>
+      <div class="success-title">Entry Saved!</div>
+      <div class="success-sub">एंट्री सफलतापूर्वक दर्ज हो गई<br>Data recorded in sheet.</div>
+      <div class="countdown-pill" id="countdownPill">
+        <div class="ring-wrap">
+          <svg width="26" height="26" viewBox="0 0 26 26">
+            <circle class="ring-bg" cx="13" cy="13" r="10"/>
+            <circle class="ring-fg" id="ringFg" cx="13" cy="13" r="10"
+              style="transform-origin:13px 13px;transform:rotate(-90deg)"/>
+          </svg>
+        </div>
+        Closing in&nbsp;<span class="countdown-num" id="countdownNum">3</span>&nbsp;sec
+      </div>
+    </div>
+    <div class="confirm-card">
+      <div class="confirm-title">📋 Submission Details</div>
+      <div class="confirm-row"><span class="confirm-icon">🕐</span><span class="confirm-label">Timestamp</span><span class="confirm-value" id="c-timestamp">--</span></div>
+      <div class="confirm-row"><span class="confirm-icon">👤</span><span class="confirm-label">Driver(s)</span><div class="confirm-value" id="c-drivers">--</div></div>
+      <div class="confirm-row"><span class="confirm-icon">🚗</span><span class="confirm-label">Vehicle</span><span class="confirm-value" id="c-vehicle">--</span></div>
+      <div class="confirm-row"><span class="confirm-icon">🛣️</span><span class="confirm-label">KM Out</span><span class="confirm-value" id="c-km">--</span></div>
+      <div class="confirm-row"><span class="confirm-icon">⏰</span><span class="confirm-label">Time Out</span><span class="confirm-value" id="c-time">--</span></div>
+      <div class="confirm-row"><span class="confirm-icon">📍</span><span class="confirm-label">Reason</span><span class="confirm-value" id="c-reason">--</span></div>
+      <div class="confirm-row"><span class="confirm-icon">👮</span><span class="confirm-label">Operator</span><span class="confirm-value" id="c-operator">--</span></div>
+      <div class="confirm-row" id="c-remarks-row"><span class="confirm-icon">📝</span><span class="confirm-label">Remarks</span><span class="confirm-value" id="c-remarks">--</span></div>
+    </div>
+    <button class="new-entry-btn" onclick="resetForm()">＋ New Entry / नई एंट्री</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   IMPORTANT: Replace this with your actual
+   Apps Script Web App URL
+══════════════════════════════════════════════ */
+var SCRIPT_URL = 'YOUR_APPS_SCRIPT_URL_HERE';
+
+var md = { driver:[], vehicle:[], reason:[], operator:[] };
+var selectedDrivers = [];
+var hiIdx = { vehicle:-1, reason:-1, operator:-1 };
+var autoCloseTimer = null;
+
+/* Clock */
+function tick(){
+  document.getElementById('currentTime').textContent =
+    new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',
+    hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+}
+tick(); setInterval(tick,1000);
+
+/* Set NOW */
+function setNow(id){
+  var n=new Date();
+  document.getElementById(id).value=new Date(n-n.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  var el=document.getElementById(id);
+  el.style.borderColor='#22c55e'; el.style.background='#f0fff4';
+  setTimeout(function(){ el.style.borderColor=''; el.style.background=''; },700);
+}
+
+/* Load dropdowns from Apps Script via fetch */
+function loadDropdowns(){
+  fetch(SCRIPT_URL+'?action=getDropdowns')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      md.driver   = data.drivers   || [];
+      md.vehicle  = data.vehicles  || [];
+      md.reason   = data.reasons   || [];
+      md.operator = data.operators || [];
+      renderDriverList('');
+    })
+    .catch(function(e){ console.error('Dropdown load error:',e); });
+}
+loadDropdowns();
+
+/* ── Driver list ── */
+function renderDriverList(q){
+  q=q.trim().toLowerCase();
+  var wrap=document.getElementById('driverList');
+  wrap.innerHTML='';
+  var matches=q?md.driver.filter(function(d){ return d.toLowerCase().indexOf(q)!==-1; }):md.driver;
+  if(!matches.length){
+    wrap.innerHTML='<div style="padding:12px 14px;color:#aaa;font-size:13px;font-style:italic">'+(q?'No match':'No drivers yet')+'</div>';
+  }
+  matches.forEach(function(name){
+    var sid='drv_'+name.replace(/[^a-zA-Z0-9]/g,'_');
+    var chk=selectedDrivers.indexOf(name)!==-1;
+    var safe=name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    var item=document.createElement('div');
+    item.className='driver-item';
+    item.innerHTML='<input type="checkbox" id="'+sid+'" '+(chk?'checked':'')+
+      ' onchange="toggleDriver(\''+safe+'\',this.checked)">'+
+      '<label for="'+sid+'">'+name+'</label>';
+    wrap.appendChild(item);
+  });
+  var sv=document.getElementById('driverSearch').value.trim();
+  var ex=md.driver.some(function(d){ return d.toLowerCase()===sv.toLowerCase(); });
+  var ab=document.getElementById('addNewDriverBtn');
+  if(sv&&!ex){ document.getElementById('addNewDriverLabel').textContent=sv; ab.style.display='flex'; }
+  else { ab.style.display='none'; }
+}
+function filterDrivers(v){ renderDriverList(v); document.getElementById('f-driver').classList.remove('has-error'); }
+function toggleDriver(name,checked){
+  if(checked){ if(selectedDrivers.indexOf(name)===-1) selectedDrivers.push(name); }
+  else { selectedDrivers=selectedDrivers.filter(function(d){ return d!==name; }); }
+  renderSelectedTags();
+  document.getElementById('f-driver').classList.remove('has-error');
+}
+function renderSelectedTags(){
+  var wrap=document.getElementById('selectedTags');
+  wrap.innerHTML='';
+  selectedDrivers.forEach(function(name){
+    var pill=document.createElement('div');
+    pill.className='tag-pill';
+    var safe=name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    pill.innerHTML=name+' <span class="x" onclick="removeDriver(\''+safe+'\')">✕</span>';
+    wrap.appendChild(pill);
+  });
+}
+function removeDriver(name){
+  selectedDrivers=selectedDrivers.filter(function(d){ return d!==name; });
+  renderSelectedTags();
+  renderDriverList(document.getElementById('driverSearch').value);
+}
+function addNewDriver(){
+  var v=document.getElementById('driverSearch').value.trim();
+  if(!v) return;
+  if(md.driver.indexOf(v)===-1) md.driver.push(v);
+  toggleDriver(v,true);
+  document.getElementById('driverSearch').value='';
+  renderDriverList('');
+  /* Save new driver to master list */
+  fetch(SCRIPT_URL+'?action=addMaster&type=driver&value='+encodeURIComponent(v));
+}
+
+/* ── Combo ── */
+var cids={vehicle:'vehicleName',reason:'reason',operator:'operatorName'};
+var cfids={vehicle:'f-vehicle',reason:'f-reason',operator:'f-operator'};
+function buildCombo(type,filter){
+  var items=md[type]||[];
+  var q=(filter||'').trim().toLowerCase();
+  var dd=document.getElementById('combo-'+type);
+  var cv=(document.getElementById(cids[type]).value||'').trim();
+  dd.innerHTML='';
+  var matches=q?items.filter(function(v){ return v.toLowerCase().indexOf(q)!==-1; }):items;
+  if(!matches.length&&!cv){
+    var el=document.createElement('div'); el.className='combo-opt no-res'; el.textContent='No options — type to add'; dd.appendChild(el);
+  }
+  matches.forEach(function(val){
+    var el=document.createElement('div'); el.className='combo-opt'; el.textContent=val;
+    el.onmousedown=function(e){ e.preventDefault(); selectCombo(type,val); };
+    dd.appendChild(el);
+  });
+  var ex=items.some(function(v){ return v.toLowerCase()===cv.toLowerCase(); });
+  if(cv&&!ex){
+    var el2=document.createElement('div'); el2.className='combo-opt add-new';
+    el2.textContent='＋ Add "'+cv+'"';
+    el2.onmousedown=function(e){ e.preventDefault(); addComboNew(type,cv); };
+    dd.appendChild(el2);
+  }
+  hiIdx[type]=-1;
+}
+function openCombo(t){ buildCombo(t,document.getElementById(cids[t]).value); document.getElementById('combo-'+t).classList.add('open'); }
+function filterCombo(t,v){ buildCombo(t,v); document.getElementById('combo-'+t).classList.add('open'); document.getElementById(cfids[t]).classList.remove('has-error'); }
+function delayClose(t){ setTimeout(function(){ document.getElementById('combo-'+t).classList.remove('open'); },180); }
+function selectCombo(t,v){ document.getElementById(cids[t]).value=v; document.getElementById('combo-'+t).classList.remove('open'); document.getElementById(cfids[t]).classList.remove('has-error'); }
+function addComboNew(t,v){
+  if(md[t].indexOf(v)===-1){
+    md[t].push(v);
+    fetch(SCRIPT_URL+'?action=addMaster&type='+t+'&value='+encodeURIComponent(v));
+  }
+  selectCombo(t,v);
+}
+function comboKey(e,t){
+  var dd=document.getElementById('combo-'+t);
+  var items=dd.querySelectorAll('.combo-opt:not(.no-res)');
+  if(!items.length) return;
+  if(e.key==='ArrowDown'){e.preventDefault();hiIdx[t]=Math.min(hiIdx[t]+1,items.length-1);}
+  else if(e.key==='ArrowUp'){e.preventDefault();hiIdx[t]=Math.max(hiIdx[t]-1,0);}
+  else if(e.key==='Enter'){e.preventDefault();if(hiIdx[t]>=0)items[hiIdx[t]].onmousedown(e);return;}
+  else if(e.key==='Escape'){dd.classList.remove('open');return;}
+  items.forEach(function(el,i){ el.classList.toggle('hl',i===hiIdx[t]); });
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.combo-wrap'))
+    document.querySelectorAll('.combo-dd').forEach(function(d){ d.classList.remove('open'); });
+});
+
+/* ── Validate ── */
+function validate(){
+  var ok=true;
+  if(!selectedDrivers.length){ document.getElementById('f-driver').classList.add('has-error'); document.getElementById('driverBox').classList.add('focus-ring'); ok=false; }
+  else { document.getElementById('f-driver').classList.remove('has-error'); document.getElementById('driverBox').classList.remove('focus-ring'); }
+  [{id:'vehicleName',fid:'f-vehicle'},{id:'kmOut',fid:'f-km'},
+   {id:'timeOut',fid:'f-time'},{id:'reason',fid:'f-reason'},{id:'operatorName',fid:'f-operator'}]
+  .forEach(function(c){
+    var v=document.getElementById(c.id).value.trim();
+    if(!v){ document.getElementById(c.fid).classList.add('has-error'); ok=false; }
+    else { document.getElementById(c.fid).classList.remove('has-error'); }
+  });
+  return ok;
+}
+
+/* ── Submit via fetch POST ── */
+function submitForm(){
+  if(!validate()){
+    var fe=document.querySelector('.field.has-error');
+    if(fe) fe.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  document.getElementById('loadingOverlay').classList.add('show');
+  document.getElementById('submitBtn').disabled=true;
+
+  var payload={
+    driverNames:  selectedDrivers,
+    vehicleName:  document.getElementById('vehicleName').value.trim(),
+    kmOut:        document.getElementById('kmOut').value,
+    timeOut:      document.getElementById('timeOut').value,
+    reason:       document.getElementById('reason').value.trim(),
+    operatorName: document.getElementById('operatorName').value.trim(),
+    remarks:      document.getElementById('remarks').value.trim()
+  };
+
+  fetch(SCRIPT_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(res){
+    document.getElementById('loadingOverlay').classList.remove('show');
+    if(res.success){ showConfirmation(res.submittedData); }
+    else{ alert('Error: '+(res.message||'Unknown error')); document.getElementById('submitBtn').disabled=false; }
+  })
+  .catch(function(e){
+    document.getElementById('loadingOverlay').classList.remove('show');
+    alert('Connection error. Please check internet and try again.');
+    document.getElementById('submitBtn').disabled=false;
+  });
+}
+
+/* ── Confirmation + countdown ── */
+function showConfirmation(data){
+  var now=new Date();
+  document.getElementById('c-timestamp').textContent=now.toLocaleString('en-IN');
+  var dd=document.getElementById('c-drivers'); dd.innerHTML='';
+  var wb=document.createElement('div'); wb.className='driver-badges';
+  (data.driverNames||'').split(' + ').forEach(function(n){
+    var b=document.createElement('span'); b.className='driver-badge'; b.textContent=n.trim(); wb.appendChild(b);
+  });
+  dd.appendChild(wb);
+  document.getElementById('c-vehicle').textContent  = data.vehicleName||'--';
+  document.getElementById('c-km').textContent       = (data.kmOut||'--')+' km';
+  var to=data.timeOut?new Date(data.timeOut):null;
+  document.getElementById('c-time').textContent=to?to.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}):'--';
+  document.getElementById('c-reason').textContent   = data.reason||'--';
+  document.getElementById('c-operator').textContent = data.operatorName||'--';
+  var rr=document.getElementById('c-remarks-row');
+  if(data.remarks){ document.getElementById('c-remarks').textContent=data.remarks; rr.style.display='flex'; }
+  else rr.style.display='none';
+  document.getElementById('formBody').style.display='none';
+  document.getElementById('successScreen').style.display='block';
+
+  var count=3, numEl=document.getElementById('countdownNum'), ringEl=document.getElementById('ringFg');
+  var C=2*Math.PI*10;
+  ringEl.style.strokeDasharray=C; ringEl.style.strokeDashoffset=0; numEl.textContent=3;
+  if(autoCloseTimer) clearInterval(autoCloseTimer);
+  autoCloseTimer=setInterval(function(){
+    count--;
+    numEl.textContent=count>0?count:0;
+    ringEl.style.strokeDashoffset=C*(1-(count/3));
+    if(count<=0){
+      clearInterval(autoCloseTimer); autoCloseTimer=null;
+      window.close();
+      setTimeout(function(){ try{window.open('','_self','');window.close();}catch(e){} },150);
+      setTimeout(function(){
+        document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e,#0f3460);font-family:Segoe UI,Arial,sans-serif;padding:30px;text-align:center"><div style="width:72px;height:72px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;margin-bottom:20px">✓</div><div style="font-size:24px;font-weight:700;color:#fff;margin-bottom:8px">Entry Saved!</div><div style="font-size:14px;color:rgba(255,255,255,.55);margin-bottom:16px">एंट्री सफलतापूर्वक दर्ज हो गई</div><button onclick="window.close()" style="padding:13px 36px;background:#e63946;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:Segoe UI,Arial,sans-serif">✕ Close Tab</button></div>';
+      },400);
+    }
+  },1000);
+}
+
+function resetForm(){
+  if(autoCloseTimer){ clearInterval(autoCloseTimer); autoCloseTimer=null; }
+  selectedDrivers=[];
+  document.getElementById('driverSearch').value='';
+  renderDriverList(''); renderSelectedTags();
+  ['vehicleName','reason','operatorName'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('kmOut').value='';
+  document.getElementById('remarks').value='';
+  document.getElementById('timeOut').value='';
+  ['f-driver','f-vehicle','f-km','f-time','f-reason','f-operator'].forEach(function(id){
+    document.getElementById(id).classList.remove('has-error');
+  });
+  document.getElementById('driverBox').classList.remove('focus-ring');
+  document.getElementById('formBody').style.display='block';
+  document.getElementById('successScreen').style.display='none';
+  document.getElementById('submitBtn').disabled=false;
+}
+</script>
+</body>
+</html>
